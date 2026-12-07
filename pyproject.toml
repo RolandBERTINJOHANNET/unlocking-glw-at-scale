@@ -17,6 +17,7 @@ dependencies = [
   "pillow>=11,<13",
   "safetensors>=0.6,<1",
   "sentence-transformers==5.4.1",
+  "setuptools>=75,<81",
   "shimmer @ git+https://github.com/ruflab/shimmer.git@9d6dc87feadc11971f4fd3b64c363e697de771ee",
   "torch==2.9.1",
   "torchaudio==2.9.1",
