@@ -20,10 +20,12 @@ not require a GPU.
 The text models are gated. On Hugging Face, accept the terms for
 [`google/embeddinggemma-300m`](https://huggingface.co/google/embeddinggemma-300m)
 and [`google/gemma-3-1b-pt`](https://huggingface.co/google/gemma-3-1b-pt) first.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if needed,
+then run these commands from the cloned repository:
 
 ```bash
 uv sync --frozen
-hf auth login
+uv run hf auth login
 uv run glw-at-scale setup
 uv run jupyter lab notebooks/demo.ipynb
 ```
@@ -84,4 +86,3 @@ Citation metadata is in [`CITATION.cff`](CITATION.cff).
 The code is MIT-licensed. The released GLW checkpoint and normalization tensors
 are CC BY 4.0. Backbones, renderers, bridge weights, and demo inputs retain their
 upstream terms; see [`THIRD_PARTY.md`](THIRD_PARTY.md).
-

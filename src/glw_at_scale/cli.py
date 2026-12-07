@@ -34,7 +34,7 @@ def _setup(yes: bool) -> None:
     except Exception as error:
         raise RuntimeError(
             "Hugging Face access is not ready. Accept the terms for both Google models, "
-            "then run `hf auth login` and retry."
+            "then run `uv run hf auth login` and retry."
         ) from error
 
     hf_cache = Path(os.environ.get("HF_HOME", Path.home() / ".cache/huggingface"))
