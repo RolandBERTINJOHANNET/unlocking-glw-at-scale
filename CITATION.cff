@@ -13,10 +13,9 @@ authors:
 preferred-citation:
   type: article
   title: "Unlocking Global Latent Workspaces at Scale for Naturalistic Multimodal Datasets"
-  status: submitted manuscript
+  status: submitted
   authors:
     - family-names: BERTIN-JOHANNET
       given-names: Roland
     - family-names: VanRullen
       given-names: Rufin
-
