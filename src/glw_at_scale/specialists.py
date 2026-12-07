@@ -19,7 +19,7 @@ from safetensors.torch import load_file
 from torch import nn
 
 MODEL_REPO = "Rolsouze/unlocking-glw-at-scale"
-MODEL_REVISION = "main"  # Replaced by the immutable model commit for v0.1.0.
+MODEL_REVISION = "c7ffb54be9030b39ccd927e0477a2871c2ba64a7"
 FLOWBIND_REPO = "yeonwoo378/flowbind"
 FLOWBIND_REVISION = "4bc6b7aa4662be0b08299d172c874ad6a11ee9e0"
 TEXT_ENCODER = ("google/embeddinggemma-300m", "57c266a740f537b4dc058e1b0cda161fd15afa75")
