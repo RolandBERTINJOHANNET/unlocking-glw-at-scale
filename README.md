@@ -4,9 +4,6 @@ This is the official code and checkpoint release for *Unlocking Global Latent
 Workspaces at Scale for Naturalistic Multimodal Datasets*, by Roland
 BERTIN-JOHANNET and Rufin VanRullen.
 
-> This repository is being assembled for the first public release. The API and
-> assets may change until `v0.1.0` is tagged.
-
 [SHIMMER](https://github.com/ruflab/shimmer) implements the Global Latent
 Workspace. This repository adds only the paper's specialist interfaces,
 checkpoint loading, raw-input backbones, renderers, and guided demo.
@@ -60,8 +57,8 @@ Multiple inputs are fused with equal weight. Inputs and targets may overlap.
 `v0.1.0` provides end-to-end inference for the paper's image–text–audio GLW:
 all six pairwise translations, multiple-input fusion, multiple outputs, the
 exact paper checkpoint, and its normalization statistics. The paper's
-five-specialist ImageNet checkpoint is archived in the model release, but its
-raw-input backbones are not wired up in this version.
+five-specialist ImageNet checkpoint is archived in the [model release](https://huggingface.co/Rolsouze/unlocking-glw-at-scale),
+but its raw-input backbones are not wired up in this version.
 
 Training is intentionally absent until the precomputed backbone latents are
 published. Raw-dataset reconstruction, benchmark reproduction, and later
