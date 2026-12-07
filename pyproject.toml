@@ -1,0 +1,59 @@
+[project]
+name = "glw-at-scale"
+version = "0.1.0"
+description = "Official inference code for Unlocking Global Latent Workspaces at Scale"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = "MIT"
+authors = [{ name = "Roland BERTIN-JOHANNET", email = "roland.bertin-johannet@proton.me" }]
+dependencies = [
+  "diffusers==0.37.1",
+  "huggingface-hub>=0.36,<2",
+  "ipywidgets>=8.1,<9",
+  "jupyterlab>=4.4,<5",
+  "laion-clap==1.1.7",
+  "numpy==1.26.4",
+  "openai-clip==1.0.1",
+  "pillow>=11,<13",
+  "safetensors>=0.6,<1",
+  "sentence-transformers==5.4.1",
+  "shimmer @ git+https://github.com/ruflab/shimmer.git@9d6dc87feadc11971f4fd3b64c363e697de771ee",
+  "torch==2.9.1",
+  "torchaudio==2.9.1",
+  "torchvision==0.24.1",
+  "transformers==5.4.0",
+]
+
+[project.scripts]
+glw-at-scale = "glw_at_scale.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.14,<1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchaudio = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+markers = ["release: requires locally downloaded release assets"]

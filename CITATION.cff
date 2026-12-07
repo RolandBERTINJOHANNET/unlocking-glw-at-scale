@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the submitted manuscript below."
+title: "Unlocking Global Latent Workspaces at Scale for Naturalistic Multimodal Datasets"
+type: software
+version: 0.1.0
+date-released: 2026-12-07
+authors:
+  - family-names: BERTIN-JOHANNET
+    given-names: Roland
+    email: roland.bertin-johannet@proton.me
+  - family-names: VanRullen
+    given-names: Rufin
+preferred-citation:
+  type: article
+  title: "Unlocking Global Latent Workspaces at Scale for Naturalistic Multimodal Datasets"
+  status: submitted manuscript
+  authors:
+    - family-names: BERTIN-JOHANNET
+      given-names: Roland
+    - family-names: VanRullen
+      given-names: Rufin
+
