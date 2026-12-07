@@ -186,7 +186,10 @@ class Specialists:
         import torchaudio
 
         if isinstance(value, (str, Path)):
-            samples, rate = torchaudio.load(str(value))
+            import soundfile as sf
+
+            samples, rate = sf.read(str(value), dtype="float32", always_2d=True)
+            samples = torch.from_numpy(samples.T)
         else:
             samples, rate = value
             samples = torch.as_tensor(samples)
