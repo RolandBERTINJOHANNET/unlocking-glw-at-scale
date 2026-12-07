@@ -228,14 +228,21 @@ class Specialists:
     def _decode_text(self, decoder, value, seed: int) -> str:
         del seed
         model, projector, tokenizer = decoder
-        prefix = projector(value.to(self.device))
-        bos = torch.full((1, 1), tokenizer.bos_token_id, device=self.device)
-        embeds = torch.cat([prefix, model.get_input_embeddings()(bos).to(prefix.dtype)], dim=1)
-        ids = model.generate(
-            inputs_embeds=embeds, attention_mask=torch.ones((1, 4), device=self.device),
-            max_new_tokens=64, do_sample=False, eos_token_id=tokenizer.eos_token_id,
-            pad_token_id=tokenizer.pad_token_id, use_cache=True,
-        )[0]
+        with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
+            prefix = projector(value.to(self.device))
+            bos = torch.full((1, 1), tokenizer.bos_token_id, device=self.device)
+            embeds = torch.cat(
+                [prefix, model.get_input_embeddings()(bos).to(prefix.dtype)], dim=1
+            )
+            ids = model.generate(
+                inputs_embeds=embeds,
+                attention_mask=torch.ones((1, 4), device=self.device, dtype=torch.long),
+                max_new_tokens=64,
+                do_sample=False,
+                eos_token_id=tokenizer.eos_token_id,
+                pad_token_id=tokenizer.pad_token_id,
+                use_cache=True,
+            )[0]
         return tokenizer.decode(ids, skip_special_tokens=True)
 
     def _load_image_decoder(self):
