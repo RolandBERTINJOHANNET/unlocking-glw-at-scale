@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import shutil
 import sys
 from pathlib import Path
 
@@ -36,8 +37,16 @@ def _setup(yes: bool) -> None:
             "then run `hf auth login` and retry."
         ) from error
 
+    hf_cache = Path(os.environ.get("HF_HOME", Path.home() / ".cache/huggingface"))
+    existing = hf_cache
+    while not existing.exists():
+        existing = existing.parent
+    if shutil.disk_usage(existing).free < 30 * 1024**3:
+        raise RuntimeError(
+            f"Less than 30 GB is free near {hf_cache}. Set HF_HOME to a larger disk and retry."
+        )
     if not yes:
-        answer = input("Download about 25–30 GB into the standard model caches? [y/N] ")
+        answer = input(f"Download up to 30 GB into {hf_cache} and the CLIP cache? [y/N] ")
         if answer.lower() not in {"y", "yes"}:
             print("Cancelled.")
             return
@@ -64,7 +73,7 @@ def main() -> None:
     try:
         if args.command == "setup":
             _setup(args.yes)
-    except (RuntimeError, OSError) as error:
+    except Exception as error:
         print(f"Error: {error}", file=sys.stderr)
         raise SystemExit(1) from None
 
