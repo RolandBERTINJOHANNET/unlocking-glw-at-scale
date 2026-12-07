@@ -4,12 +4,11 @@ This is the official code and checkpoint release for *Unlocking Global Latent
 Workspaces at Scale for Naturalistic Multimodal Datasets*, by Roland
 BERTIN-JOHANNET and Rufin VanRullen.
 
-> This repository is being assembled for the first public release. The API and
-> assets may change until `v0.1.0` is tagged.
-
 [SHIMMER](https://github.com/ruflab/shimmer) implements the Global Latent
 Workspace. This repository adds only the paper's specialist interfaces,
 checkpoint loading, raw-input backbones, renderers, and guided demo.
+
+**Inference notebook: [here](notebooks/demo.ipynb).**
 
 ## Requirements
 
@@ -17,13 +16,17 @@ The first release supports Linux, Python 3.11, and NVIDIA GPUs with at least
 24 GB VRAM. We recommend 32 GB system RAM and 30 GB free disk space. Setup does
 not require a GPU.
 
-The text models are gated. On Hugging Face, accept the terms for
-[`google/embeddinggemma-300m`](https://huggingface.co/google/embeddinggemma-300m)
+Text input uses Google's gated EmbeddingGemma backbone. Text output uses
+FlowBind's fine-tuned Gemma decoder and latent bridge, initialized from the
+original gated Gemma repository. Accept the terms
+for [`google/embeddinggemma-300m`](https://huggingface.co/google/embeddinggemma-300m)
 and [`google/gemma-3-1b-pt`](https://huggingface.co/google/gemma-3-1b-pt) first.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if needed,
+then run these commands from the cloned repository:
 
 ```bash
 uv sync --frozen
-hf auth login
+uv run hf auth login
 uv run glw-at-scale setup
 uv run jupyter lab notebooks/demo.ipynb
 ```
@@ -53,18 +56,6 @@ or `(samples, sample_rate)` pair for audio. Outputs always form a dictionary:
 text is a string, image is a PIL image, and audio is `(samples, sample_rate)`.
 Multiple inputs are fused with equal weight. Inputs and targets may overlap.
 
-## Included
-
-`v0.1.0` provides end-to-end inference for the paper's image–text–audio GLW:
-all six pairwise translations, multiple-input fusion, multiple outputs, the
-exact paper checkpoint, and its normalization statistics. The paper's
-five-specialist ImageNet checkpoint is archived in the model release, but its
-raw-input backbones are not wired up in this version.
-
-Training is intentionally absent until the precomputed backbone latents are
-published. Raw-dataset reconstruction, benchmark reproduction, and later
-research variants are also outside this release.
-
 ## Troubleshooting
 
 - An access error during setup means one of the two Google model agreements has
@@ -73,7 +64,6 @@ research variants are also outside this release.
   to the current process. Re-run setup with the same `HF_HOME`.
 - CUDA out-of-memory errors usually mean another process occupies the GPU. The
   pipeline keeps only one large target renderer resident at a time.
-- Runtime is deliberately cache-only. It never silently downloads a model.
 
 ## Citation
 
@@ -84,4 +74,3 @@ Citation metadata is in [`CITATION.cff`](CITATION.cff).
 The code is MIT-licensed. The released GLW checkpoint and normalization tensors
 are CC BY 4.0. Backbones, renderers, bridge weights, and demo inputs retain their
 upstream terms; see [`THIRD_PARTY.md`](THIRD_PARTY.md).
-

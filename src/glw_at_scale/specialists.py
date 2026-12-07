@@ -19,7 +19,7 @@ from safetensors.torch import load_file
 from torch import nn
 
 MODEL_REPO = "Rolsouze/unlocking-glw-at-scale"
-MODEL_REVISION = "main"  # Replaced by the immutable model commit for v0.1.0.
+MODEL_REVISION = "90d3f6759acff9350f8cd5b3c582fd8be291295d"
 FLOWBIND_REPO = "yeonwoo378/flowbind"
 FLOWBIND_REVISION = "4bc6b7aa4662be0b08299d172c874ad6a11ee9e0"
 TEXT_ENCODER = ("google/embeddinggemma-300m", "57c266a740f537b4dc058e1b0cda161fd15afa75")
@@ -186,7 +186,10 @@ class Specialists:
         import torchaudio
 
         if isinstance(value, (str, Path)):
-            samples, rate = torchaudio.load(str(value))
+            import soundfile as sf
+
+            samples, rate = sf.read(str(value), dtype="float32", always_2d=True)
+            samples = torch.from_numpy(samples.T)
         else:
             samples, rate = value
             samples = torch.as_tensor(samples)
@@ -225,14 +228,21 @@ class Specialists:
     def _decode_text(self, decoder, value, seed: int) -> str:
         del seed
         model, projector, tokenizer = decoder
-        prefix = projector(value.to(self.device))
-        bos = torch.full((1, 1), tokenizer.bos_token_id, device=self.device)
-        embeds = torch.cat([prefix, model.get_input_embeddings()(bos).to(prefix.dtype)], dim=1)
-        ids = model.generate(
-            inputs_embeds=embeds, attention_mask=torch.ones((1, 4), device=self.device),
-            max_new_tokens=64, do_sample=False, eos_token_id=tokenizer.eos_token_id,
-            pad_token_id=tokenizer.pad_token_id, use_cache=True,
-        )[0]
+        with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
+            prefix = projector(value.to(self.device))
+            bos = torch.full((1, 1), tokenizer.bos_token_id, device=self.device)
+            embeds = torch.cat(
+                [prefix, model.get_input_embeddings()(bos).to(prefix.dtype)], dim=1
+            )
+            ids = model.generate(
+                inputs_embeds=embeds,
+                attention_mask=torch.ones((1, 4), device=self.device, dtype=torch.long),
+                max_new_tokens=64,
+                do_sample=False,
+                eos_token_id=tokenizer.eos_token_id,
+                pad_token_id=tokenizer.pad_token_id,
+                use_cache=True,
+            )[0]
         return tokenizer.decode(ids, skip_special_tokens=True)
 
     def _load_image_decoder(self):
