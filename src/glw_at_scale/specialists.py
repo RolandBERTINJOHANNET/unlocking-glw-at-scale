@@ -8,12 +8,13 @@ import importlib.metadata
 import json
 import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
-from huggingface_hub import hf_hub_download
+from huggingface_hub import hf_hub_download, snapshot_download
 from PIL import Image
 from safetensors.torch import load_file
 from torch import nn
@@ -29,6 +30,30 @@ IMAGE_DECODER = (
     "c4fa2c555799f276765c4b293c8ff5672d388948",
 )
 AUDIO_DECODER = ("cvssp/audioldm-m-full", "af776f973dbb56a13f3713267131fc6dd972b405")
+
+
+def _cached_snapshot(model: tuple[str, str]) -> str:
+    return snapshot_download(model[0], revision=model[1], local_files_only=True)
+
+
+@contextmanager
+def _ignore_clip_position_ids():
+    from transformers import CLIPTextModel, CLIPVisionModelWithProjection
+
+    classes = (
+        (CLIPTextModel, r"^text_model\.embeddings\.position_ids$"),
+        (CLIPVisionModelWithProjection, r"^vision_model\.embeddings\.position_ids$"),
+    )
+    previous = [model._keys_to_ignore_on_load_unexpected for model, _ in classes]
+    try:
+        for model, pattern in classes:
+            model._keys_to_ignore_on_load_unexpected = [
+                *(model._keys_to_ignore_on_load_unexpected or []), pattern
+            ]
+        yield
+    finally:
+        for (model, _), patterns in zip(classes, previous, strict=True):
+            model._keys_to_ignore_on_load_unexpected = patterns
 
 
 def release_file(name: str) -> str:
@@ -112,8 +137,7 @@ class Specialists:
         from sentence_transformers import SentenceTransformer
 
         return SentenceTransformer(
-            TEXT_ENCODER[0],
-            revision=TEXT_ENCODER[1],
+            _cached_snapshot(TEXT_ENCODER),
             device=str(self.device),
             local_files_only=True,
             model_kwargs={"dtype": torch.bfloat16},
@@ -215,13 +239,14 @@ class Specialists:
         state = _safe_load(upstream_file("gemmae_3.pt"))
         projector = _PrefixProjector().to(self.device)
         projector.load_state_dict(state["prefix_proj"])
+        snapshot = _cached_snapshot(TEXT_DECODER)
         model = AutoModelForCausalLM.from_pretrained(
-            TEXT_DECODER[0], revision=TEXT_DECODER[1], dtype=torch.bfloat16,
+            snapshot, dtype=torch.bfloat16,
             local_files_only=True, attn_implementation="eager"
         ).to(self.device)
         model.load_state_dict(state["model"])
         tokenizer = AutoTokenizer.from_pretrained(
-            TEXT_DECODER[0], revision=TEXT_DECODER[1], local_files_only=True
+            snapshot, local_files_only=True
         )
         return model.eval(), projector.eval(), tokenizer
 
@@ -248,10 +273,11 @@ class Specialists:
     def _load_image_decoder(self):
         from diffusers import DiffusionPipeline
 
-        pipe = DiffusionPipeline.from_pretrained(
-            IMAGE_DECODER[0], revision=IMAGE_DECODER[1], torch_dtype=torch.float16,
-            local_files_only=True,
-        ).to(self.device)
+        with _ignore_clip_position_ids():
+            pipe = DiffusionPipeline.from_pretrained(
+                _cached_snapshot(IMAGE_DECODER), torch_dtype=torch.float16,
+                local_files_only=True,
+            ).to(self.device)
         pipe.vae.enable_slicing()
         pipe.set_progress_bar_config(disable=True)
         return pipe
@@ -267,7 +293,7 @@ class Specialists:
         from diffusers import AudioLDMPipeline
 
         pipe = AudioLDMPipeline.from_pretrained(
-            AUDIO_DECODER[0], revision=AUDIO_DECODER[1], torch_dtype=torch.float16,
+            _cached_snapshot(AUDIO_DECODER), torch_dtype=torch.float16,
             local_files_only=True,
         ).to(self.device)
         pipe.set_progress_bar_config(disable=True)

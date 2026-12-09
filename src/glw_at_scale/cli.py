@@ -57,7 +57,7 @@ def _setup(yes: bool) -> None:
     for filename in ("gemmae_3.pt", "clap.pt", "lightweight_audio_ae.pth"):
         hf_hub_download(FLOWBIND_REPO, filename, revision=FLOWBIND_REVISION)
 
-    import clip
+    from clip import clip
 
     clip_root = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "clip"
     clip._download(clip._MODELS["ViT-L/14"], str(clip_root))
